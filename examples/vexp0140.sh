@@ -1,0 +1,27 @@
+set -x
+# group diversity scaling
+export WANDB_API_KEY=2d883ab1037c7c4b261d54b523c3515fa87dde91
+# [1]ysc modified
+MODEL_PATH=/workspace/models/grpo_models/exp_pure_code_clevr5_w_code_think_len_40steps
+
+timestamp=$(date +"%m%d_%H%M%S")
+mkdir -p debug_logs
+
+echo "CUDA_VISIBLE_DEVICES: $CUDA_VISIBLE_DEVICES"
+
+echo "huggingface cahce: $HF_HOME"
+export RAY_DISABLE_DASHBOARD=1
+# Blink: BLINK-Benchmark/BLINK
+# SAT: SAT
+# Mixed_SAT: /workspace/ywen_ws/datasets/Mix_VQAs.json
+
+PYTHONUNBUFFERED=1 python -m verl.trainer.main_tools \
+    # [2]ysc modified
+    config=examples/tools_config/vexp0140.yaml \
+    data.train_files=Mixed_SAT \
+    data.val_files=Mixed_SAT \
+    worker.actor.model.model_path=${MODEL_PATH} \
+    worker.rollout.tensor_parallel_size=2 \
+    # [3]ysc modified
+    trainer.experiment_name=vexp0140 \
+    trainer.n_gpus_per_node=2
