@@ -15,13 +15,13 @@ export RAY_DISABLE_DASHBOARD=1
 # SAT: SAT
 # Mixed_SAT: /workspace/ywen_ws/datasets/Mix_VQAs.json
 
+# [2]ysc modified config
+# [3]ysc modified exp_name
 PYTHONUNBUFFERED=1 python -m verl.trainer.main_tools \
-    # [2]ysc modified
     config=examples/tools_config/vexp0440.yaml \
     data.train_files=Mixed_SAT \
     data.val_files=Mixed_SAT \
     worker.actor.model.model_path=${MODEL_PATH} \
     worker.rollout.tensor_parallel_size=2 \
-    # [3]ysc modified
     trainer.experiment_name=vexp0440 \
     trainer.n_gpus_per_node=2
