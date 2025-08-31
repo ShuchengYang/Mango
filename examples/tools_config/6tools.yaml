@@ -1,0 +1,228 @@
+# {question}；{available_tools}；{available_tools}；{image_paths}
+# available_tools for usage
+available_tools:
+  - Object_Detector_Tool
+  - Text_Detector_Tool
+  - Depth_Estimator_Tool
+  - Segmenter_Tool
+  - Orientation_Estimator_Tool
+  - Simple_VQA_Tool
+  
+# metadata for available tools
+toolbox_metadata:
+  # Grounding DINO-1.0 base
+  Object_Detector_Tool:
+    tool_module_name: object_detector
+    tool_class_name: Object_Detector_Tool
+    tool_description: A tool that detects objects in an image.
+    input_types:
+      image: str - The path to the image file.
+      labels: list - A list of object labels to detect.
+      save_object: "bool - Whether to crop input images and save detected objects as PNG images (default: False)."
+      saved_image_path: "str - Directory to save cropped PNG images (default: 'detected_objects')."
+    output_types: >
+      a dictionary mapping each detected label to a list of detection entries
+      e.g. {'baseball': [{'box': (xmin, ymin, xmax, ymax), 'score': 0.95, 'saved_image_path': 'path/to/saved/image.png'}, ...], ...}.
+      Note: the `box` is provided in `xyxy`(left-top, right-bottom) format.
+    demo_commands:
+      command: |
+        object_detector_tool = Object_Detector_Tool()
+        detected_objects = object_detector_tool.execute(image='path/to/image', labels=['baseball', 'basket'] ,save_object=True, saved_image_path='detected_objects')
+      output_example: |
+        detected_objects : {
+        'baseball': [{'box':<tuple>,'score': <float>,'saved_image_path': <str>}],
+        'basket': [{'box':<tuple>,'score': <float>,'saved_image_path': <str>}]
+        }
+    user_metadata:
+      potential usage: >
+        The bounding box obtained by tool can be used to determine precise object regions and pixel-level coordinates, enabling integration
+        with downstream tasks such as depth estimation, object segmentation, or regions localization for sparse matching.
+  
+  # Text Detector Tool(OCR)
+  Text_Detector_Tool:
+    tool_module_name: text_detector
+    tool_class_name: Text_Detector_Tool
+    tool_description: A tool that detects text in an image.
+    input_types:
+      image: "str - The path to the image file."
+      languages: "list - A list of language codes for the OCR model."
+      detail: "int - The level of detail in the output. Set to 0 for simpler output, 1 for detailed output."
+    output_types: >
+      list - A list of detected text blocks.
+      Detailed output: Each block contains the four anchor coordinates of the bounding box, the recognized text, and the confidence score (float).
+      e.g. [[[[x0, y0], [x1, y1], [x2, y2], [x3, y3]], 'Detected text', score], ...].
+      Simpler output: Each block contains only the recognized text.
+      e.g. ['text1', 'text2', ...].
+      Nothing detected: empty list [].
+      # Note: The bounding box is defined as 4 coordinates of points: [top-left, top-right, bottom-right, bottom-left].
+    demo_commands:
+      command: |
+        text_detector_tool = Text_Detector_Tool()
+        result = text_detector_tool.execute(image='path/to/image', languages=['en', 'de'])
+      output_example: "result: [<list[list]>, <str>, <float>], ...]"
+    user_metadata:
+      frequently_used_language: 
+        ch_sim: Simplified Chinese
+        de: German
+        en: English
+        ja: Japanese
+      important_note: >
+        The text detector may return additional text beyond the correct result. Make sure to extract the required text according to your needs.
+  
+  #Orientation Estimator Tool (orientation)
+  Orientation_Estimator_Tool:
+    tool_module_name: orientation_estimator
+    tool_class_name: Orientation_Estimator_Tool
+    tool_description: >
+      Orient Anything, a robust image-based object orientation estimation model. 
+      It estimates yaw (left/right facing), pitch (up/down tilt), roll (image plane rotation), and confidence for each object.
+      Axes:
+        - +X: out of image (toward camera)
+        - +Y: right in image
+        - +Z: up in image
+    Returned Angle conventions:
+      - Yaw (Z-axis): Positive = turns to its right; Negative = turns to its left
+      - Pitch (Y-axis): Positive = tilts downward; Negative = tilts upward
+      - Roll (X-axis): Positive = rotates clockwise in image; Negative = counter-clockwise
+    input_types:
+      image_boxes: >
+        Unified dict input -{image_path (str): list}.  
+        list is [] → the image contains a single object (whole-image inference).  
+        list is [[x0, y0, x1, y1], …] → the image contains multiple objects (per-box inference).
+    output_types: >
+      dict - {image_path (str): list of tuple(float, float, float, float)}.  
+      Each tuple is (yaw, pitch, roll, confidence).  
+      The list order strictly follows the input bounding-box order; for [] input it has exactly one tuple for the single object.
+    demo_commands:
+      command: |
+        pose_tool = Pose_Estimator_Tool()
+        # Mixed batch: single-object image uses [], multi-object image lists its boxes
+        image_boxes = {
+            '/path/to/image_single': [],
+            '/path/to/image_multi':  [[50, 30, 300, 280], [320, 40, 620, 330]]
+        }
+        results = pose_tool.execute(image_boxes)
+      output_example: |
+        results: {'/path/to/image_single': [(8.7, 0.5, -2.1, 0.89)],
+         '/path/to/image_multi':  [(12.3, -5.6, 0.2, 0.91), (-31.0, 3.4, -6.2, 0.88)]}
+    user_metadata:
+      note: >
+        All angles are in degrees; confidence is between [0, 1].  
+        The returned list is always aligned with the order of the input bounding boxes (or contains a single tuple when the box list is empty).
+        It is necessary to first run an `object detector` to obtain bounding boxes when dealing with images that contain multiple objects.
+
+  # Depth Estimation Tool
+  Depth_Estimator_Tool:
+    tool_module_name: depth_estimator
+    tool_class_name:  Depth_Estimator_Tool
+    tool_description: A tool that estimates pixel-level depth from image, saving numpy array depth map in 'npy' file.
+    input_types:
+      image_path: list[str] - The list of path to a single or several input images.
+      depth_estimation_type: "str - The type of depth estimation to use. Can be one of ['relative', 'metric_indoor','metric_outdoor']. Default: 'relative'"
+      output: "bool - If True, save the `png` depth image in (default: False)."
+      outdir: "str - The output directory to save the depth images (default: './vis_depth')."
+    output_types: >
+      Dict[str ,Dict[str, np.ndarray]] - A dictionary where: Each key is a string path to image file , 
+      Each value is a dictionary with: 'depth_map': a NumPy array of shape (H, W) containing the depth values, 
+      'output_image_path': a string path to the saved visualization (a `png` image of the depth map), 'npy_path': a string path to the saved depth map in 'npy' file.
+      e.g. {'/path/to/image_file': {'depth_map': <numpy array with shape (H, W)>, 'output_image_path': 'path/to/saved/depth_image.png', 'npy_path': 'path/to/saved_depth_map_npy'},...}
+      # Note that in "relative" estimation type, larger pixel values of `depth map` represent larger depth (i.e., further from the camera).
+      # Note that in "metric_indoor" or "metric_outdoor" estimation type, the predicted `depth map` represents absolute depth in meters(m). 
+    demo_commands:
+      command: |
+        depth_estimator_tool = Depth_Estimator_Tool()
+        image_results = depth_estimator_tool.execute(image_path=['path/to/image1', 'path/to/image2'], output=True, outdir= './vis_depth')
+      output_example: |
+        image_results: 
+        {'./image1/path': {'depth_map': <numpy array with shape (H, W)>, 'output_image_path': <str>, 'npy_path': <str>},
+        './image2/path': {'depth_map': <numpy array with shape (H, W)>, 'output_image_path': <str>}, 'npy_path': <str>}}
+    user_metadata:
+      It's very important to use the correct metric estimation type (metric_indoor or metric_outdoor) depending on the input image.
+  
+  # Segmentation Tool
+  Segmenter_Tool:
+    tool_module_name: segmenter
+    tool_class_name: Segmenter_Tool
+    tool_description: >
+      A segmentation tool is capable of accurately localizing specific objects at the pixel level using specific prompts(e.g., points or boxes),saving segmented mask in `npy` file.
+    input_types:
+      prompt_type: "str: 'points' or 'boxes'"
+      input_prompts: >
+        list[dict] — each dict corresponds to one image.
+        It must include:
+        - 'image_path': str — path to the image
+        - A prompt key ('input_box' or 'input_points'), depending on the prompt_type:
+          - 'input_box': list[list[int]] — a list of one or more bounding boxes in [xmin, ymin, xmax, ymax] format
+          - 'input_points': list[list[int]] — a list of at least two points [x, y]
+          model_size: "str: SAM2 model size, e.g., 'base_plus' or 'small' (default: 'small')."
+    output_types: >
+      Dict[str ,Dict[str, np.ndarray]] - The output is a dictionary where each key is the path(string) to a input image file.
+      Each value is still a dictionary with: 
+      masks: NumPy array with shape (O,1,H,W), where `O` is the number of oobject masks from the image. The value of `O` depends on the prompt key type—typically, 
+      for `box`, one box produces one object mask, for `points`, only generate one object mask.
+      Each segmented object map matches the original image in height and width;
+      'npy_path': a string path to the saved mask in `npy` file.
+      e.g. {'/path/to/image_file': {'mask': <numpy array with shape (O, 1, H, W)>, 'npy_path': 'path/to/saved_mask_npy'},...}
+      # Note that in these output masks, pixels set to 1 represent the region of the segmented object.
+    demo_commands:
+      command: |
+        segmenter_tool = Segmenter_Tool()
+        masks = segmenter_tool.execute(prompt_type='boxes', input_prompts=[{'image_path': 'path/to/image1', 'input_box': [[100,150,400,500],...]}, {'image_path': 'path/to/image2', 'input_box': [[50,80,300,350],...]}], model_size='small')
+        # Note: When you want to segment multiple objects, use multiple bounding boxes for a single image_path instead of repeating the image_path.
+        # Each image can receive either one or more input boxes, or at least two points as visual prompts.
+      output_example: >
+        masks: {`./image1/path`: {'mask': <np.ndarray>, 'npy_path': <str>}, `./image2/path`: {'mask': <np.ndarray>, 'npy_path': <str>}} 
+    user_metadata:
+      The resulting mask focuses on separating the **main object(s)** indicated by the visual prompt from their surrounding **background or environment** in terms of **semantic appearance or style**.
+  
+  # Simple VQA Tool
+  Simple_VQA_Tool:
+    tool_module_name: simple_vqa
+    tool_class_name: Simple_VQA_Tool
+    tool_description: >
+      A general-purpose Visual Question Answering (VQA) tool. It takes an image and a short natural language
+      question as input, and returns a natural language answer. This tool is intended as a fallback when specialized
+      spatial tools (e.g., object detector, segmenter, depth estimator) have already localized the relevant object(s)
+      but cannot provide the final semantic interpretation. It is especially useful for general, descriptive, or
+      attribute-focused questions, such as identifying an object's color, material, state, or category. etc.
+    input_types:
+      image: "str — path to the image or frame"
+      question: "str — natural-language question to be answered"
+      bboxes: >
+        list[list[int]] (optional) — zero or more bounding boxes of interest in [xmin, ymin, xmax, ymax] format.
+        The bbox format is identical to Segmenter_Tool's 'input_box'.
+        Behavior:
+          - If omitted or empty: answer is produced for the full image.
+          - If provided: each bbox region is cropped and answered independently (answers aligned with box order).
+    output_types: >
+      If no bboxes are provided:
+        {'answer': <str>}
+      If bboxes are provided:
+        {
+          'answers': list[str],               # per-box answers, same order as input bboxes
+          'box_answers': list[{'box': list[int], 'answer': str}]  # optional, explicit pairing
+        }
+    demo_commands:
+      command: |
+        vqa = Simple_VQA_Tool()
+        # 1) No bboxes: full-image VQA
+        out1 = vqa.execute(image="path/to/image.jpg", question="What color is the car?")
+
+        # 2) With bboxes: identical bbox format to Segmenter_Tool (input_box)
+        bboxes = [
+            [100, 150, 400, 500],  # box-1 [xmin, ymin, xmax, ymax]
+            [50,  80,  300, 350]   # box-2
+        ]
+        out2 = vqa.execute(image="path/to/image.jpg", question="What is the object in this region?", bboxes=bboxes)
+      output_example: >
+        out1: {'answer': 'red'}
+        out2: {'answers': ['bicycle', 'bench'],
+        'box_answers': [{'box': [100, 150, 400, 500], 'answer': 'bicycle'},
+                        {'box': [50, 80, 300, 350], 'answer': 'bench'}]}
+    user_metadata: >
+      - Prefer specialized spatial tools (detector/segmenter/depth) for localization and geometric reasoning.
+      - Use Simple_VQA_Tool only when a descriptive attribute or semantic label is needed for an already-localized
+        target (e.g., color/material/state/identity). If bboxes are provided, the tool will crop each region
+        and answer with respect to that region.
+      - Use when a semantic/attribute-level answer is required (e.g., color, material, category, state) after the
+        relevant region is already known.
