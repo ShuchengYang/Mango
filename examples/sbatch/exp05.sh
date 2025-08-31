@@ -2,6 +2,7 @@
 
 #SBATCH --job-name=exp05
 #SBATCH --partition=lrz-hgx-h100-94x4,mcml-hgx-h100-94x4
+#SBATCH --qos=mcml
 #SBATCH --gres=gpu:4
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=1
