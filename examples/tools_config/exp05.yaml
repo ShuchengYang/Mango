@@ -83,7 +83,7 @@ worker:
       offload_params: false
 
   reward:
-    reward_type: 
+    reward_type: batch
     #[ysc-3] 这里要换成新reward t-536 | c-256
     reward_function: ./examples/reward_function/exp05.py:compute_score # ./examples/reward_function/tool_reward.py:compute_score
     reward_function_kwargs:
