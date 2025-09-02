@@ -1,9 +1,11 @@
 model:
+  #[ysc-1]可能需要变更模型
   model_name: "Qwen/Qwen2.5-VL-7B-Instruct"
   torch_dtype_str: "bfloat16"
   model_max_length: 65536
   trust_remote_code: True
-  attn_implementation: "flash_attention_2" # sdqa # You can also use `flash_attention_2` if you install it
+  #[ysc-2]如果安装了flash_attention_2可以用，否则换成"sdqa
+  attn_implementation: "sdqa" # sdqa # You can also use `flash_attention_2` if you install it
   chat_template: "qwen2-vl-instruct" # 2.5 uses the same template as 2.0
   freeze_layers: # Freeze specific layers to only train the language model, and not the vision encoder
     - "visual"
@@ -14,7 +16,8 @@ data:
     use_torchdata: True
     datasets:
       - dataset_name: "vl_sft" # vl_sft_jsonl / vl_sft
-        dataset_path: /workspace/ywen_ws/mix_datasets/sft_training_doublemodes.jsonl # "/workspace/ywen_ws/mix_datasets/last_round_train.jsonl"
+      #[ysc-3]这里需要变更数据集路径
+        dataset_path: /workspace/ywen_ws/mix_datasets/sft_dataset_881.jsonl # "/workspace/ywen_ws/mix_datasets/last_round_train.jsonl"
         shuffle: True
         seed: 42
         transform_num_workers: "auto"
@@ -24,7 +27,8 @@ data:
           return_tensors: True
 
 training:
-  output_dir: "/workspace/models/tools_nl_0.1"
+  #[ysc-4]这里需要变更输出路径
+  output_dir: "/workspace/models/sft01"
   trainer_type: "TRL_SFT"
   enable_gradient_checkpointing: True
   per_device_train_batch_size: 1 # Must be 1: the model generates variable-sized image features
