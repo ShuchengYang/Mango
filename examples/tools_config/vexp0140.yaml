@@ -23,7 +23,7 @@ data:
   tools_config: ./examples/tools_config/tools_configuration_file.yaml
   double_modes: false # True
   dataset_json: "/workspace/ywen_ws/datasets/validation(700).json" # spatial457_wo_L5(8670).json"
-  straight_output: true
+  straight_output: false
 
 algorithm:
   adv_estimator: grpo
