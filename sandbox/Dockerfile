@@ -50,13 +50,9 @@ ENV LD_LIBRARY_PATH=${CUDA_HOME}/lib64:${LD_LIBRARY_PATH}
 ### 新增/修改结束 ###
 
 
-# Setup conda environment
-ENV CONDA_ENV_PATH=/opt/conda_env_sandbox 
-# Unique path for this env
-RUN mkdir -p $CONDA_ENV_PATH
-COPY environment.tar.gz .
-RUN tar -xzf environment.tar.gz -C $CONDA_ENV_PATH && rm environment.tar.gz
-ENV PATH=$CONDA_ENV_PATH/bin:$PATH
+# Install Python dependencies from requirements.txt
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
 
 
 # Copy sandbox application code
@@ -98,13 +94,13 @@ ENV PYTHONPATH="${PYTHONPATH}:/docker_app_sandbox/sam2"
 
 # for orientation_estimator 
 ENV PYTHONPATH="${PYTHONPATH}:/docker_app_sandbox/src/tools/orientation_estimator"
-RUN pip install onnxruntime rembg huggingface-hub
+# onnxruntime, rembg, and huggingface-hub are installed via the main requirements.txt
 
 # ENV PYTHONPATH="/docker_app_sandbox/sam2"
 
 # Install Toolsbase
 RUN pip install -e .
-RUN pip install dds-cloudapi-sdk gradio
+#RUN pip install dds-cloudapi-sdk gradio
 
 # Expose the INTERNAL port sandbox_server.py will listen on
 EXPOSE 8006

@@ -15,14 +15,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/* # Clean up apt cache
 
-# Setup conda environment
-ENV CONDA_ENV_PATH /opt/conda_env_dinov2
-RUN mkdir -p $CONDA_ENV_PATH
-COPY environment.tar.gz .
-RUN tar -xzf environment.tar.gz -C $CONDA_ENV_PATH && rm environment.tar.gz
-ENV PATH $CONDA_ENV_PATH/bin:$PATH
-
 WORKDIR /docker_app_dinov2
+
+# Copy requirements and install dependencies
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
 
 # Copy pre-downloaded models and cache
 COPY . /docker_app_dinov2

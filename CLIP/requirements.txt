@@ -1,0 +1,6 @@
+fastapi
+torch
+clip
+Pillow
+numpy
+uvicorn
