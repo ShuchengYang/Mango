@@ -1,0 +1,31 @@
+sandbox环境使用的是visual_thinker+toolbase 1.0
+
+以及以下从runner借来的：
+fastapi
+uvicorn
+pydantic
+requests
+python-multipart
+Pillow
+matplotlib
+
+Dockerfile基于gdino
+
+要配置gpu资源,这个可以参考dinov2的docker compose
+模型下载缓存目录
+还有通信证书,这个可以参考gdino的docker compose
+
+内部端口8006
+
+要正确编译处理“from xxx import xxx”,每个工具下必须有__init__.py
+且里面有内容
+from .实现工具的文件名 import 函数名
+然后再用setup打包
+
+由于sandbox内部工具可能需要内网其他docker通信，那么直接使用：
+http://<内网服务>:<内网端口>/<api地址>
+/home/stud/syang/docker_apis/sandbox/src/tools/advanced_object_detector/tool.py
+内部通信写法可以参考runner
+
+外部网络访问
+http://10.153.51.195:8080/api/<服务名称>/<api地址>

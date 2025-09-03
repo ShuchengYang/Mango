@@ -1,0 +1,9 @@
+torch==2.2.1 done
+transformers==4.38 done
+matplotlib done
+pillow==10.2.0 done
+huggingface-hub==0.26.5
+gradio==5.9.0 done
+numpy==1.26.4 done
+onnxruntime 
+rembg

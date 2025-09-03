@@ -1,0 +1,111 @@
+# docker_apis/docker-compose.yml
+# version: '3.8'
+
+services:
+  # Service definition for the CLIP application
+  clip_service: # <--- Name used in nginx upstream
+    build:
+      context: ./CLIP # Directory containing the Dockerfile
+      dockerfile: Dockerfile
+    container_name: clip_container
+    restart: unless-stopped
+    networks:
+      - api_network # Connect to the shared network
+    # Add GPU resources here if needed
+
+  dinov2_service: # <--- NEW SERVICE
+    build:
+      context: ./dinov2
+      dockerfile: Dockerfile
+    container_name: dinov2_container
+    restart: unless-stopped
+    networks:
+      - api_network
+    gpus: all
+    # Add deploy/GPU resources if needed, similar to other services
+  
+
+  sandbox_service: &sandbox_def # <--- NEW SERVICE
+    build:
+      context: ./sandbox
+      dockerfile: Dockerfile
+    container_name: sandbox_container
+    restart: unless-stopped
+    networks:
+      - api_network
+    volumes:
+      # 要注意修改读写权限全部打开
+      - ./sandbox/sandbox_docker_exchange:/docker_app_sandbox/exchange # 挂载日志目录 (推荐用绝对路径或命名卷)
+      # Mount the HOST's CA bundle read-only into a specific location in the container
+      # ADJUST THE HOST PATH (/etc/ssl/certs/ca-certificates.crt) below if needed!
+      - /etc/ssl/certs/ca-certificates.crt:/etc/ssl/certs/host-ca-certificates.crt:ro
+      #- /nfs/data8/liao/wxie/SAT:/nfs/data8/liao/wxie/SAT:ro
+      #- /home/stud/wxie/SAT/SAT_images_train:/home/stud/wxie/SAT/SAT_images_train:ro
+      #- /nfs/data8/liao/wxie/ViRL_spatial:/nfs/data8/liao/wxie/ViRL_spatial
+      #- /home/stud/syang/docker_dataset:/home/stud/syang/docker_dataset:ro
+      - /home/stud/wxie:/home/stud/wxie
+      - /nfs/data8/liao/wxie:/nfs/data8/liao/wxie
+      - /nfs/data8/liao/syang:/nfs/data8/liao/syang
+      - /home/stud/syang:/home/stud/syang
+      #testing clevr-sat
+      # - /nfs/data8/liao/syang/standard/clevr_sat/imgs:/imgs
+      # - /nfs/data8/liao/syang/standard/iconqa_val/imgs:/imgs
+      - /nfs/data8/liao/syang/standard/openr1_8k/imgs:/imgs
+      # - /nfs/data8/liao/syang/standard/dare/images:/images
+      # - /nfs/data8/liao/wxie/datasets/GQA/images:/images
+      - /nfs/data8/liao/wxie/datasets/realworld/images:/images
+      # - /nfs/data8/liao/wxie/datasets/whatsup/images:/images
+      # - /nfs/data8/liao/wxie/datasets/mm_visual7w/images:/images
+      # - /nfs/data8/liao/syang/standard/clever/images:/images
+      # - /nfs/data8/liao/syang/standard/Spatial457/images:/images
+      - /home/stud/syang/aatraining6/wxie:/workspace/ywen_ws/datasets
+      # - /home/stud/syang/aatraining6/std/hf:/workspace/ywen_ws/datasets/ysc
+      # - /nfs/data8/liao/wxie/datasets:/workspace/ywen_ws/datasets 
+      - /dss/dssmcmlfs01/pn39qo/pn39qo-dss-0000/di97cow/vlm_project:/dss/dssmcmlfs01/pn39qo/pn39qo-dss-0000/di97cow/vlm_project 
+    environment:
+      # Tell Python's SSL library (and potentially others like requests/aiohttp)
+      # to use the mounted host CA bundle for verification.
+      - SSL_CERT_FILE=/etc/ssl/certs/host-ca-certificates.crt
+      # You might sometimes also need REQUESTS_CA_BUNDLE for the requests library,
+      # though aiohttp often respects SSL_CERT_FILE. Add if needed.
+      # - REQUESTS_CA_BUNDLE=/etc/ssl/certs/host-ca-certificates.crt
+    gpus: all # 如果需要 GPU 支持
+
+  # 新增一个和 sandbox_service 一模一样的实例，只是叫 sandbox_blue
+  sandbox_blue:
+    <<: *sandbox_def          # 复用 sandbox_service 的所有配置
+    container_name: sandbox_blue_container
+    # 不同之处：改用新端口 8081（内部还在 8006）
+    ports:
+      - "8081:8006"
+    networks:
+      api_network:
+        aliases:
+          - sandbox_service # 添加别名，方便在 Nginx 中使用
+     
+
+  # Service definition for the Nginx Gateway
+  gateway:
+    build:
+      context: ./gateway
+      dockerfile: Dockerfile
+    container_name: api_gateway_container
+    ports:
+      # Map port 8080 on your HOST machine to port 80 inside the gateway container
+      - "8080:80"
+      # You can change 8080 to another port if it's busy on your host (e.g., "80:80")
+    depends_on: # Optional: helps with startup order but doesn't guarantee readiness
+      # - sam2_service
+      # - dav2_service
+      - clip_service
+      # - gdino_service
+      - dinov2_service
+      - sandbox_service
+    restart: unless-stopped
+    networks:
+      - api_network # Connect to the shared network
+
+# Define the shared network
+networks:
+  api_network:
+    driver: bridge # Default network type allowing containers to talk
