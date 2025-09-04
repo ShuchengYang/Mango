@@ -7,7 +7,7 @@ export WANDB_API_KEY="2d883ab1037c7c4b261d54b523c3515fa87dde91"
 #   --fsdp.enable_fsdp true \
 #   --fsdp.sharding_strategy FULL_SHARD
 
-oumi train -c traintools.yaml
+oumi train -c src/sft/train/traintools.yaml
 
 # # Using DDP (DistributedDataParallel)
 # oumi distributed torchrun \
