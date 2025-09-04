@@ -92,7 +92,7 @@ class Depth_Estimator_Tool(BaseTool):
             'vitg': {'encoder': 'vitg', 'features': 384, 'out_channels': [1536, 1536, 1536, 1536]}
         }
         self.rel_model = DepthAnythingV2(**model_configs[encoder])
-        sd = torch.load('checkpoints/depth_anything_v2_vitb.pth', map_location='cpu')
+        sd = torch.load('./src/tools/depth_estimator/checkpoints/depth_anything_v2_vitb.pth', map_location='cpu')
         self.rel_model.load_state_dict(sd)
         self.rel_model.to(self.device).eval()
         print(f"loading model depth_anything_v2_{encoder}.pth on {self.device}")
