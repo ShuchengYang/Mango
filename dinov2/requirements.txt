@@ -5,3 +5,4 @@ Pillow
 uvicorn
 yacs
 fvcore
+python-multipart

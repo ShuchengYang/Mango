@@ -12,6 +12,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libsm6 \
     libxext6 \
     libxrender1 \
+    wget \
+    git \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/* # Clean up apt cache
 
