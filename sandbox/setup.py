@@ -8,15 +8,9 @@ setup(
         'basetool',
         'object_detector',
         'orientation_estimator',
-        'advanced_object_detector',
         'text_detector',
-        'letter_detector',
         'depth_estimator',
         'segmenter',
-        'generalist_solution_generator',
-        'matcher',
-        'image_captioner',
-        'relevant_patch_zoomer',
         'simple_vqa'
     ],
     
