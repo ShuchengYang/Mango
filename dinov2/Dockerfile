@@ -20,6 +20,9 @@ WORKDIR /docker_app_dinov2
 # Copy requirements and install dependencies
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
+# 如果用系统 Python
+RUN pip install --no-cache-dir 'git+https://github.com/facebookresearch/dinov2.git'
+
 
 # Copy pre-downloaded models and cache
 COPY . /docker_app_dinov2
