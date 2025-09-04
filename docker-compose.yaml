@@ -35,10 +35,10 @@ services:
       - api_network
     volumes:
       # 要注意修改读写权限全部打开
-      - ./sandbox/sandbox_docker_exchange:/docker_app_sandbox/exchange # 挂载日志目录 (推荐用绝对路径或命名卷)
       # Mount the HOST's CA bundle read-only into a specific location in the container
       # ADJUST THE HOST PATH (/etc/ssl/certs/ca-certificates.crt) below if needed!
       - /etc/ssl/certs/ca-certificates.crt:/etc/ssl/certs/host-ca-certificates.crt:ro
+
       #- /nfs/data8/liao/wxie/SAT:/nfs/data8/liao/wxie/SAT:ro
       #- /home/stud/wxie/SAT/SAT_images_train:/home/stud/wxie/SAT/SAT_images_train:ro
       #- /nfs/data8/liao/wxie/ViRL_spatial:/nfs/data8/liao/wxie/ViRL_spatial

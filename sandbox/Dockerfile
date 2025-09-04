@@ -59,6 +59,13 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY . /docker_app_sandbox 
 # Copies everything from sandbox dir into /docker_app_sandbox in the container
 
+# 确保 src 目录存在（你说 src 与 Dockerfile 同级）
+# 并把 checkpoint 下载到指定目录
+ARG DEPTH_ANYTHING_URL="https://huggingface.co/depth-anything/Depth-Anything-V2-Base/resolve/main/depth_anything_v2_vitb.pth"
+RUN mkdir -p /docker_app_sandbox/src/tools/depth_estimator/checkpoints \
+ && wget -nv -O /docker_app_sandbox/src/tools/depth_estimator/checkpoints/depth_anything_v2_vitb.pth "$DEPTH_ANYTHING_URL"
+
+
 # =================================================================== #
 # =============== 依照官方标准方法安装 Depth Anything V2 ================ #
 # =================================================================== #
