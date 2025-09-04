@@ -71,18 +71,6 @@ services:
       # - REQUESTS_CA_BUNDLE=/etc/ssl/certs/host-ca-certificates.crt
     gpus: all # 如果需要 GPU 支持
 
-  # 新增一个和 sandbox_service 一模一样的实例，只是叫 sandbox_blue
-  sandbox_blue:
-    <<: *sandbox_def          # 复用 sandbox_service 的所有配置
-    container_name: sandbox_blue_container
-    # 不同之处：改用新端口 8081（内部还在 8006）
-    ports:
-      - "8081:8006"
-    networks:
-      api_network:
-        aliases:
-          - sandbox_service # 添加别名，方便在 Nginx 中使用
-     
 
   # Service definition for the Nginx Gateway
   gateway:
@@ -92,7 +80,7 @@ services:
     container_name: api_gateway_container
     ports:
       # Map port 8080 on your HOST machine to port 80 inside the gateway container
-      - "8080:80"
+      - "9090:80"
       # You can change 8080 to another port if it's busy on your host (e.g., "80:80")
     depends_on: # Optional: helps with startup order but doesn't guarantee readiness
       # - sam2_service
