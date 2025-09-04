@@ -6,3 +6,7 @@ uvicorn
 yacs
 fvcore
 python-multipart
+xformers
+omegaconf
+submitit
+iopath
