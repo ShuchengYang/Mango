@@ -1,7 +1,7 @@
 # my_docker_apis/dinov2_app/Dockerfile
 
 # Match Python version used in your dinov2_env
-FROM python:3.9-slim
+FROM python:3.10-slim
 
 
 # Install basics and potential dependencies (like libgl1 for graphics libraries)
