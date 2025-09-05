@@ -1,6 +1,7 @@
 fastapi
 torch
 torchvision
+torchmetrics
 Pillow
 uvicorn
 yacs

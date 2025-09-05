@@ -23,14 +23,24 @@ WORKDIR /docker_app_dinov2
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# 1) 先把 dinov2 运行必需的依赖装上（与它 setup 里的版本一致/兼容）
-# 2) 再安装 dinov2 本体，但不解析依赖（避免拉到 cuml）
-RUN pip install --no-cache-dir --no-deps \
-    'git+https://github.com/facebookresearch/dinov2.git@main'
+# # 1) 先把 dinov2 运行必需的依赖装上（与它 setup 里的版本一致/兼容）
+# # 2) 再安装 dinov2 本体，但不解析依赖（避免拉到 cuml）
+# RUN pip install --no-cache-dir --no-deps \
+#     'git+https://github.com/facebookresearch/dinov2.git@main'
 
 
 # Copy pre-downloaded models and cache
 COPY . /docker_app_dinov2
+
+# --- Dockerfile 核心修改部分 ---
+# 1. 定义模型下载 URL 和目标路径
+ARG MODEL_URL=https://dl.fbaipublicfiles.com/dinov2/dinov2_vitg14/dinov2_vitg14_pretrain.pth
+ARG TARGET_DIR=/docker_app_dinov2/torch_hub_cache/hub/checkpoints
+ARG MODEL_NAME=dinov2_vitg14_pretrain.pth
+
+# 2. 创建目标目录，并下载模型
+RUN wget -O ${TARGET_DIR}/${MODEL_NAME} ${MODEL_URL}
+# --- 修改结束 ---
 
 # Expose the internal port specified in dinov2_server.py
 EXPOSE 8004

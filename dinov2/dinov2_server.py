@@ -56,40 +56,16 @@ prep = transforms.Compose([
 
 
 # ──────────────── 启动时加载模型 ────────────────
-# @app.on_event("startup")
-# async def load_model():
-#     global MODEL, EMBED
-#     cfg = get_cfg("./dinov2/configs/eval/vitg14_pretrain.yaml")
-#     MODEL, _, EMBED = build_model_from_cfg(cfg, only_teacher=False)
-#     #ckpt = "weights/dinov2_vitb14_pretrain.pth"    # 根据你的目录调整
-#     ckpt = "./torch_hub_cache/hub/checkpoints/dinov2_vitg14_pretrain.pth"
-#     load_pretrained_weights(MODEL, ckpt, checkpoint_key="teacher")
-#     MODEL.to(DEVICE).eval()
-#     print("✔ DINOv2-ViT-B/14 加载完毕")
-
-import os
-from importlib.resources import files
-
-# 可选：指定 torch hub 缓存，避免默认落到 /root/.cache/torch
-os.environ.setdefault("TORCH_HOME", "/docker_app_dinov2/torch_hub_cache")
-
 @app.on_event("startup")
 async def load_model():
     global MODEL, EMBED
-    # 1) 通过包资源定位配置文件（兼容 pip 安装）
-    #    选 vitb14 或 vitg14，保证与权重一致
-    cfg_path = files("dinov2").joinpath("configs/eval/vitb14_pretrain.yaml")
-    cfg = get_cfg(str(cfg_path))
-
+    cfg = get_cfg("./dinov2/configs/eval/vitg14_pretrain.yaml")
     MODEL, _, EMBED = build_model_from_cfg(cfg, only_teacher=False)
-
-    # 2) 指定实际存在的权重路径（与上面的 vitb14/vitg14 一致）
-    ckpt = "/docker_app_dinov2/torch_hub_cache/hub/checkpoints/dinov2_vitb14_pretrain.pth"
+    #ckpt = "weights/dinov2_vitb14_pretrain.pth"    # 根据你的目录调整
+    ckpt = "./torch_hub_cache/hub/checkpoints/dinov2_vitg14_pretrain.pth"
     load_pretrained_weights(MODEL, ckpt, checkpoint_key="teacher")
-
     MODEL.to(DEVICE).eval()
     print("✔ DINOv2-ViT-B/14 加载完毕")
-
 
 
 # ──────────────── 核心接口 ────────────────
